@@ -1,0 +1,240 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>Wordplay | Hangman</title>
+    <link rel="stylesheet" href="{% static 'game/style.css' %}">
+</head>
+<body>
+    <main class="page-container">
+
+        <header class="topbar">
+            <a href="{% url 'game' %}" class="brand">
+                <span class="brand-icon">W</span>
+                <span>wordplay<span class="brand-dot">.</span></span>
+            </a>
+
+            <div class="topbar-label">
+                <span class="status-indicator"></span>
+                WORD GUESSING GAME
+            </div>
+        </header>
+
+        <section class="game-card">
+
+            <div class="game-heading">
+                <div>
+                    <p class="eyebrow">THE DAILY CHALLENGE</p>
+                    <h1>Let's play <span>Hangman.</span></h1>
+                    <p class="subtitle">
+                        Find the hidden word, one letter at a time.
+                    </p>
+                </div>
+
+                <div class="game-badge">
+                    <span class="badge-icon">✦</span>
+                    <span>WORD GAME</span>
+                </div>
+            </div>
+
+            <div class="game-layout">
+
+                <!-- Hangman illustration -->
+                <section class="illustration-panel">
+                    <div class="hangman-drawing">
+                        <svg viewBox="0 0 260 260"
+                             role="img"
+                             aria-label="Hangman progress illustration">
+
+                            <g class="gallows">
+                                <line x1="45" y1="225" x2="205" y2="225"/>
+                                <line x1="85" y1="225" x2="85" y2="35"/>
+                                <line x1="85" y1="35" x2="175" y2="35"/>
+                                <line x1="175" y1="35" x2="175" y2="65"/>
+                                <line x1="85" y1="65" x2="115" y2="35"/>
+                            </g>
+
+                            {% if game.remaining_lives <= 5 %}
+                                <circle class="hangman-part"
+                                        cx="175" cy="85" r="20"/>
+                            {% endif %}
+
+                            {% if game.remaining_lives <= 4 %}
+                                <line class="hangman-part"
+                                      x1="175" y1="105"
+                                      x2="175" y2="165"/>
+                            {% endif %}
+
+                            {% if game.remaining_lives <= 3 %}
+                                <line class="hangman-part"
+                                      x1="175" y1="120"
+                                      x2="145" y2="145"/>
+                            {% endif %}
+
+                            {% if game.remaining_lives <= 2 %}
+                                <line class="hangman-part"
+                                      x1="175" y1="120"
+                                      x2="205" y2="145"/>
+                            {% endif %}
+
+                            {% if game.remaining_lives <= 1 %}
+                                <line class="hangman-part"
+                                      x1="175" y1="165"
+                                      x2="145" y2="195"/>
+                            {% endif %}
+
+                            {% if game.remaining_lives <= 0 %}
+                                <line class="hangman-part"
+                                      x1="175" y1="165"
+                                      x2="205" y2="195"/>
+                            {% endif %}
+                        </svg>
+
+                        <div class="illustration-glow"></div>
+                    </div>
+
+                    <div class="lives-section">
+                        <div class="lives-heading">
+                            <span>Remaining lives</span>
+                            <strong>
+                                {{ game.remaining_lives }}
+                                <span>/ 6</span>
+                            </strong>
+                        </div>
+
+                        <div class="life-bars">
+                            {% for life in "123456" %}
+                                <span class="life-bar {% if forloop.counter <= game.remaining_lives %}life-active{% else %}life-used{% endif %}"></span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Game interaction -->
+                <section class="game-panel">
+
+                    <div class="word-section">
+                        <p class="section-label">GUESS THE HIDDEN WORD</p>
+
+                        <div class="word-display">
+                            {{ display_word }}
+                        </div>
+
+                        <p class="word-hint">
+                            {% if game.status == "playing" %}
+                                Choose a letter to reveal the word.
+                            {% elif game.status == "won" %}
+                                You discovered the word. Well played!
+                            {% else %}
+                                Better luck next time. Keep practicing!
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    {% if game.status == "playing" %}
+
+                        <div class="guess-section">
+                            <p class="section-label">YOUR NEXT GUESS</p>
+
+                            <form method="post" class="guess-form">
+                                {% csrf_token %}
+
+                                <input
+                                    type="text"
+                                    name="letter"
+                                    maxlength="1"
+                                    pattern="[A-Za-z]"
+                                    placeholder="A"
+                                    aria-label="Enter one letter"
+                                    autocomplete="off"
+                                    required
+                                >
+
+                                <button
+                                    type="submit"
+                                    name="action"
+                                    value="guess"
+                                    class="guess-button"
+                                >
+                                    Guess letter
+                                    <span aria-hidden="true">→</span>
+                                </button>
+                            </form>
+
+                            <p class="input-hint">
+                                Enter a single letter from A to Z.
+                            </p>
+                        </div>
+
+                    {% else %}
+
+                        <div class="result-message {% if game.status == 'won' %}result-won{% else %}result-lost{% endif %}">
+                            {% if game.status == "won" %}
+                                <span class="result-icon">✦</span>
+                                <div>
+                                    <strong>Brilliant! You won!</strong>
+                                    <p>You guessed the word correctly.</p>
+                                </div>
+                            {% else %}
+                                <span class="result-icon">↻</span>
+                                <div>
+                                    <strong>Game over!</strong>
+                                    <p>The hidden word was {{ game.word }}.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    {% endif %}
+
+                    <div class="divider"></div>
+
+                    <div class="guessed-section">
+                        <div class="guessed-heading">
+                            <p class="section-label">GUESSED LETTERS</p>
+                            <span class="guess-count">
+                                {{ game.guessed_letters|length }} guessed
+                            </span>
+                        </div>
+
+                        <div class="letter-list">
+                            {% for letter in game.guessed_letters %}
+                                <span class="letter-chip {% if letter in game.word %}letter-correct{% else %}letter-wrong{% endif %}">
+                                    {{ letter }}
+                                </span>
+                            {% empty %}
+                                <span class="empty-letters">
+                                    Your guessed letters will appear here.
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <form method="post" class="new-game-form">
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            name="action"
+                            value="new_game"
+                            class="new-game-button"
+                        >
+                            <span aria-hidden="true">↻</span>
+                            Start a new game
+                        </button>
+                    </form>
+
+                </section>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>Made for curious minds.</p>
+            <span>WORDPLAY <span class="footer-dot">•</span> HANGMAN</span>
+        </footer>
+
+    </main>
+</body>
+</html>
