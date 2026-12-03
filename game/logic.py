@@ -74,6 +74,7 @@ def get_display_word(word, guessed_letters):
 def make_guess(game, letter):
     if game["status"] != "playing":
         return
+    letter=letter.upper()
     if letter in game["guessed_letters"]:
         return
     game["guessed_letters"].append(letter)
@@ -83,3 +84,9 @@ def make_guess(game, letter):
         game["status"] = "won"
     if game["remaining_lives"] == 0:
         game["status"] = "lost"
+
+def is_valid_guess(letter):
+    if len(letter) == 1 and letter.isalpha():
+        return True
+    else:
+        return False
