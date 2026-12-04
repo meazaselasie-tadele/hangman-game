@@ -128,7 +128,7 @@ python manage.py test
 5. Repeated guesses do not count as additional attempts.
 6. Reveal the entire word to win.
 7. Run out of attempts and the game ends.
-8. Click ** Start a new Game** to start another round.
+8. Click **Start a new Game** to start another round.
 
 ## Project Scope
 
