@@ -16,13 +16,16 @@ __pycache__/
 
 # Django local files
 db.sqlite3
-db.sqlite3-journal
+db.sqlite3-*
 media/
+staticfiles/
 
-# Test and coverage files
+# Test, coverage, and linter caches
 .coverage
 htmlcov/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
 # Build and distribution files
 build/
@@ -35,6 +38,9 @@ dist/
 # IDE and editor settings
 .vscode/
 .idea/
+
+# Local instance data
+instance/
 
 # Operating system files
 .DS_Store
